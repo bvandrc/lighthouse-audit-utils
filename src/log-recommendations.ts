@@ -101,7 +101,7 @@ const formatItems = (
     return []
   }
 
-  /** Columns worth repeating alongside an item's identity (URL, node, ...). */
+  // Columns worth repeating alongside an item's identity (URL, node, ...).
   const MEASURE_TYPES: Details.ItemValueType[] = [
     'bytes',
     'ms',
