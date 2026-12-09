@@ -1,7 +1,7 @@
 import type { RunnerResult } from 'lighthouse'
+import { isPropertyPresent } from 'ts-extras'
 
 type Lhr = RunnerResult['lhr']
-type CategoryResult = Lhr['categories'][string]
 
 export type Category =
   | 'performance'
@@ -61,7 +61,7 @@ export const checkAgainstThresholds = (
     : (thresholds ?? {})
 
   const failures = Object.values(lhr.categories)
-    .filter((c): c is CategoryResult & { score: number } => c.score !== null)
+    .filter(isPropertyPresent('score'))
     .map(({ id, score }) => ({
       category: id,
       minimum: minimums[id] ?? defaultMinimum,
