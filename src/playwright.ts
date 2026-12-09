@@ -21,7 +21,7 @@ import type { WriteReportsArgs } from './write-reports'
 /** What `runAudit` takes on top of the overrides it shares with the fixture. */
 export type RunAuditOptions = {
   /** Names this run's reports, so audits in the same test don't overwrite each other. */
-  name?: string
+  name?: string | undefined
 } & AuditOverrides
 
 /** Settable per fixture and again per `runAudit` call, the later one winning. */
@@ -35,7 +35,7 @@ type AuditOverrides = {
    * - Config arrays merge by index, so list settings like `skipAudits` are best
    *   set at one level only.
    */
-  lighthouseArgs?: Omit<LighthouseArgs, 'url'>
+  lighthouseArgs?: Omit<LighthouseArgs, 'url'> | undefined
 } & Omit<HandleAuditResultArgs, 'result' | 'reports'>
 
 export type LighthouseFixtures = {
@@ -57,16 +57,18 @@ export type LighthouseWorkerFixtures = {
 export type ReportsContext = {
   testInfo: TestInfo
   /** The `name` the `runAudit` call passed, if any. */
-  name?: string
+  name?: string | undefined
 }
 
 export type LighthouseFixtureOptions = {
   /** First worker's CDP port, e.g. `9222`; each further worker gets the next one up. */
   basePort: number
   /** Where each run's reports go. Pass `false` to skip writing them. */
-  reports?: ((context: ReportsContext) => WriteReportsArgs) | false
+  reports?: ((context: ReportsContext) => WriteReportsArgs) | false | undefined
   /** Merged into the persistent context launch, which already sets the CDP port and `baseURL`. */
-  launchOptions?: Parameters<typeof chromium.launchPersistentContext>[1]
+  launchOptions?:
+    | Parameters<typeof chromium.launchPersistentContext>[1]
+    | undefined
 } & AuditOverrides
 
 const defaultReports = ({ testInfo, name }: ReportsContext) => ({
@@ -154,7 +156,8 @@ export const withLighthouse = <T extends BaseTest>(
       )
 
       const context = await chromium.launchPersistentContext(userDataDir, {
-        baseURL,
+        // Left out when unset: Playwright's options don't take an explicit undefined.
+        ...(baseURL !== undefined && { baseURL }),
         ...launchOptions,
         args: [
           `--remote-debugging-port=${port}`,

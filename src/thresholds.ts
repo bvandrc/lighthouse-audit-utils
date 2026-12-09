@@ -1,8 +1,7 @@
 import type { RunnerResult } from 'lighthouse'
+import { isPropertyPresent } from 'ts-extras'
 
 type Lhr = RunnerResult['lhr']
-type CategoryResult = Lhr['categories'][string]
-
 export type Category =
   | 'performance'
   | 'accessibility'
@@ -37,9 +36,9 @@ export type ThresholdsArgs = {
    * Minimum category scores (0-100), either per category or one number for all
    * of them. If per category, any category omitted must score 100.
    */
-  thresholds?: LighthouseThresholds
+  thresholds?: LighthouseThresholds | undefined
   /** Return the failures rather than throwing them. */
-  ignoreError?: boolean
+  ignoreError?: boolean | undefined
 }
 
 /**
@@ -61,7 +60,7 @@ export const checkAgainstThresholds = (
     : (thresholds ?? {})
 
   const failures = Object.values(lhr.categories)
-    .filter((c): c is CategoryResult & { score: number } => c.score !== null)
+    .filter(isPropertyPresent('score'))
     .map(({ id, score }) => ({
       category: id,
       minimum: minimums[id] ?? defaultMinimum,

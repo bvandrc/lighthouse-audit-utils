@@ -8,14 +8,15 @@ export type HandleAuditResultArgs = {
   /** The full `RunnerResult` from a Lighthouse run */
   result: RunnerResult
   /** Where to write the reports. Omit to skip writing them. */
-  reports?: WriteReportsArgs
+  reports?: WriteReportsArgs | undefined
   /** Options for recommendations logging. Set to `false` to disable. */
   recommendations?:
     | (FormattingArgs & {
         /** Distinguishes runs of the same URL in one log. Defaults to `reports.name`. */
-        label?: string
+        label?: string | undefined
       })
     | false
+    | undefined
 } & ThresholdsArgs
 
 /**

@@ -1,6 +1,7 @@
 import { compact, orderBy } from 'es-toolkit'
 import type { RunnerResult } from 'lighthouse'
 import type Details from 'lighthouse/types/lhr/audit-details'
+import type { RequiredNonNullable } from 'type-fest'
 
 type Lhr = RunnerResult['lhr']
 type Audit = Lhr['audits'][string]
@@ -21,12 +22,12 @@ export type FormattingArgs = {
    * Rows shown per audit before collapsing to "…and N more"
    * @default 5
    */
-  maxItems?: number
+  maxItems?: number | undefined
   /**
    * Max length of a single value before it's truncated with an "…"
    * @default 120
    */
-  maxValueLength?: number
+  maxValueLength?: number | undefined
 }
 
 const formatValue = (
@@ -90,7 +91,7 @@ const formatValue = (
  */
 const formatItems = (
   details: AuditDetails | undefined,
-  { maxItems, maxValueLength }: Required<FormattingArgs>
+  { maxItems, maxValueLength }: RequiredNonNullable<FormattingArgs>
 ): string[] => {
   if (details?.type !== 'opportunity' && details?.type !== 'table') {
     return []
@@ -142,7 +143,7 @@ export const logRecommendations = (
     maxValueLength = 120,
   }: {
     /** Distinguishes runs of the same URL in one log (e.g. `desktop`/`mobile`). */
-    label?: string
+    label?: string | undefined
   } & FormattingArgs
 ) => {
   const lines = [

@@ -10,9 +10,9 @@ export type LighthouseArgs = {
   /** The URL to audit */
   url: string
   /** Settings for the run, e.g. the `port` Lighthouse connects to */
-  flags?: Flags
+  flags?: Flags | undefined
   /** Overrides the default config, e.g. `desktopConfig` */
-  config?: Config
+  config?: Config | undefined
 }
 
 /**

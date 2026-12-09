@@ -55,7 +55,7 @@ export const buildOpportunityDetails = (
   type: 'opportunity',
   headings,
   items,
-  overallSavingsBytes,
+  ...(overallSavingsBytes !== undefined && { overallSavingsBytes }),
 })
 
 /**
