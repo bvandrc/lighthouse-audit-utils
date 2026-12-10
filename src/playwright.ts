@@ -27,8 +27,7 @@ export type RunAuditOptions = {
 /** Settable per fixture and again per `runAudit` call, the later one winning. */
 type AuditOverrides = {
   /**
-   * Passed to `lighthouse()`, minus the `url` — that's whatever page the test
-   * is on.
+   * Passed to `lighthouse()`, minus the `url`, which is the page the test is on.
    *
    * - `flags` merge over the worker's `port`, the only one set for you.
    * - `config` deep merges, so `settings` layer rather than replacing each other.
@@ -96,10 +95,10 @@ type BaseTest = TestType<
 /**
  * Adds a `runAudit` fixture that audits whatever page the test is currently on.
  *
- * Lighthouse navigates over the CDP port itself rather than driving the
- * Playwright `page`, so `context` is overridden to launch a persistent Chrome
- * profile reachable on that port — the page Playwright drives and the page
- * Lighthouse audits then live in the same profile.
+ * Overrides `context` with a fresh persistent Chrome profile per test, so the
+ * page the test drives is the one Lighthouse audits. That context is launched
+ * from `launchOptions` and `baseURL` alone, so other context options in your
+ * Playwright config, like `storageState`, don't reach it.
  *
  * @param test the test to extend, so callers can layer this onto their own fixtures
  */
@@ -148,6 +147,9 @@ export const withLighthouse = <T extends BaseTest>(
     ],
 
     context: async ({ lighthousePort: port, baseURL }, use) => {
+      // Lighthouse navigates over the CDP port itself rather than driving the
+      // Playwright `page`, so the context is a persistent profile reachable on
+      // that port.
       const userDataDir = path.join(
         os.tmpdir(),
         `pw-lighthouse-${port}-${Date.now()}`
