@@ -95,8 +95,10 @@ type BaseTest = TestType<
 /**
  * Adds a `runAudit` fixture that audits whatever page the test is currently on.
  *
- * Overrides `context` with a persistent Chrome profile, so the page the test
- * drives is the one Lighthouse audits.
+ * Overrides `context` with a fresh persistent Chrome profile per test, so the
+ * page the test drives is the one Lighthouse audits. That context is launched
+ * from `launchOptions` and `baseURL` alone, so other context options in your
+ * Playwright config, like `storageState`, don't reach it.
  *
  * @param test the test to extend, so callers can layer this onto their own fixtures
  */
