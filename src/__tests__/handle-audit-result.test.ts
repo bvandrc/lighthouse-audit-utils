@@ -1,6 +1,5 @@
-import { noop } from 'es-toolkit'
-
 import { handleAuditResult } from '../handle-audit-result'
+import { mockConsoleLog } from './__helpers__/console'
 import {
   buildCategory,
   buildLighthouseLhr,
@@ -13,7 +12,7 @@ const FAILING_RESULT = buildRunnerResult(
 
 describe('handleAuditResult', () => {
   beforeEach(() => {
-    vi.spyOn(console, 'log').mockImplementation(noop)
+    mockConsoleLog()
   })
 
   it('logs the recommendations before the thresholds throw', async () => {
