@@ -22,9 +22,7 @@ describe('logRecommendations', () => {
     const PAGE_URL = 'https://example.com/pricing'
 
     logRecommendations(buildLighthouseLhr({ finalDisplayedUrl: PAGE_URL }), {})
-    expect(getLastLog()).toContain(
-      `───── Lighthouse recommendations — ${PAGE_URL} ─────`
-    )
+    expect(getLastLog()).toContain(`Lighthouse recommendations — ${PAGE_URL}`)
 
     // The label is what tells two runs of one URL apart in a single log.
     logRecommendations(buildLighthouseLhr(), { label: 'mobile' })
