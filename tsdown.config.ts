@@ -12,9 +12,9 @@ export default defineConfig({
   clean: true,
   // Used for very basic (primitive) utilities, so the utilized functions are
   // bundled directly into our code, to avoid an additional dependency for
-  // users of this package. It's a devDependency, which tsdown already bundles —
-  // this just says so out loud.
-  deps: { alwaysBundle: ['es-toolkit'] },
+  // users of this package. Both are devDependencies, which tsdown already
+  // bundles — this just says so out loud.
+  deps: { alwaysBundle: ['es-toolkit', 'ts-extras'] },
   dts: {
     // declaration maps are omitted: rolldown-plugin-dts always strips sourcesContent,
     // so they'd only resolve if src were published
