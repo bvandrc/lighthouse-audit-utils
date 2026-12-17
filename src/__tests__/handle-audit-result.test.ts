@@ -1,7 +1,7 @@
-import { noop } from 'es-toolkit'
 import { vol } from 'memfs'
 
 import { handleAuditResult } from '../handle-audit-result'
+import { getLastLog, mockConsoleLog } from './__helpers__/console'
 import {
   buildCategory,
   buildLighthouseLhr,
@@ -17,13 +17,10 @@ vi.mock('node:fs/promises', async () => {
   return { ...fs.promises, default: fs.promises }
 })
 
-/** The last string `handleAuditResult` printed, as the terminal would show it. */
-const getLastLog = (): string => vi.mocked(console.log).mock.calls.at(-1)?.[0]
-
 describe('handleAuditResult', () => {
   beforeEach(() => {
     vol.reset()
-    vi.spyOn(console, 'log').mockImplementation(noop)
+    mockConsoleLog()
   })
 
   it('writes the reports, and labels the log with their name', async () => {
