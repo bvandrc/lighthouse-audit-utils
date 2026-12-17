@@ -1,6 +1,5 @@
-import { noop } from 'es-toolkit'
-
 import { logRecommendations } from '../log-recommendations'
+import { getLastLog, mockConsoleLog } from './__helpers__/console'
 import {
   buildAudit,
   buildCategory,
@@ -9,9 +8,6 @@ import {
   buildTableDetails,
 } from './__helpers__/lhr-fixtures'
 
-/** The last string `logRecommendations` printed, as the terminal would show it. */
-const getLastLog = (): string => vi.mocked(console.log).mock.calls.at(-1)?.[0]
-
 const FAILING_AUDIT = buildAudit('render-blocking-resources', {
   title: 'Eliminate render-blocking resources',
   score: 0.3,
@@ -19,7 +15,7 @@ const FAILING_AUDIT = buildAudit('render-blocking-resources', {
 
 describe('logRecommendations', () => {
   beforeEach(() => {
-    vi.spyOn(console, 'log').mockImplementation(noop)
+    mockConsoleLog()
   })
 
   it('heads the output with the audited URL, and the label if there is one', () => {
