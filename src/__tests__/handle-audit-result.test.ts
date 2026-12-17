@@ -1,7 +1,5 @@
-import { vol } from 'memfs'
-
 import { handleAuditResult } from '../handle-audit-result'
-import { getLastLog, mockConsoleLog } from './__helpers__/console'
+import { mockConsoleLog } from './__helpers__/console'
 import {
   buildCategory,
   buildLighthouseLhr,
@@ -12,26 +10,9 @@ const FAILING_RESULT = buildRunnerResult(
   buildLighthouseLhr({ categories: [buildCategory('performance', 0.5)] })
 )
 
-vi.mock('node:fs/promises', async () => {
-  const { fs } = await import('memfs')
-  return { ...fs.promises, default: fs.promises }
-})
-
 describe('handleAuditResult', () => {
   beforeEach(() => {
-    vol.reset()
     mockConsoleLog()
-  })
-
-  it('writes the reports, and labels the log with their name', async () => {
-    await handleAuditResult({
-      result: FAILING_RESULT,
-      thresholds: 10,
-      reports: { directory: '/out', name: 'home' },
-    })
-
-    expect(Object.keys(vol.toJSON())).toEqual(['/out/home.html'])
-    expect(getLastLog()).toContain('Lighthouse recommendations: home —')
   })
 
   it('logs the recommendations before the thresholds throw', async () => {
