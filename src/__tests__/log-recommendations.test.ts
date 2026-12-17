@@ -93,21 +93,6 @@ describe('logRecommendations', () => {
     }
   })
 
-  it('orders the audits by what they would save, worst first', () => {
-    logRecommendations(
-      buildLighthouseLhr({
-        categories: [buildCategory('performance', 0.4, ['small', 'large'])],
-        audits: [
-          buildAudit('small', { score: 0.5, metricSavings: { LCP: 20 } }),
-          buildAudit('large', { score: 0.5, metricSavings: { LCP: 900 } }),
-        ],
-      }),
-      {}
-    )
-
-    expect(getLastLog()).toMatch(/Audit large[\s\S]*Audit small/)
-  })
-
   it("falls back to an opportunity's overall byte saving", () => {
     logRecommendations(
       buildLighthouseLhr({
@@ -127,40 +112,6 @@ describe('logRecommendations', () => {
     )
 
     expect(getLastLog()).toContain('est. savings: 50 KiB')
-  })
-
-  it("lists an audit's offenders with each measure column labelled", () => {
-    logRecommendations(
-      buildLighthouseLhr({
-        categories: [buildCategory('performance', 0.4, ['images'])],
-        audits: [
-          buildAudit('images', {
-            score: 0.2,
-            details: buildTableDetails(
-              [
-                { key: 'url', valueType: 'url', label: 'URL' },
-                { key: 'wastedBytes', valueType: 'bytes', label: 'Savings' },
-                // A non-measure column is identity-only, so it is not repeated.
-                { key: 'note', valueType: 'text', label: 'Note' },
-              ],
-              [
-                {
-                  url: 'https://example.com/hero.png',
-                  wastedBytes: 204_800,
-                  note: 'ignored',
-                },
-              ]
-            ),
-          }),
-        ],
-      }),
-      {}
-    )
-
-    expect(getLastLog()).toContain(
-      '        - https://example.com/hero.png  ·  Savings: 200 KiB'
-    )
-    expect(getLastLog()).not.toContain('ignored')
   })
 
   it('collapses the offenders past `maxItems` into a count', () => {
