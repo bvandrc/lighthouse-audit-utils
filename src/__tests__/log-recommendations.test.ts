@@ -59,8 +59,8 @@ describe('logRecommendations', () => {
       {}
     )
 
-    expect(getLastLog()).toContain('  • Eliminate render-blocking resources')
-    expect(getLastLog()).toContain('      render-blocking-resources · score 30')
+    expect(getLastLog()).toContain(`  • ${FAILING_AUDIT.title}`)
+    expect(getLastLog()).toContain(`      ${FAILING_AUDIT.id} · score 30`)
   })
 
   it('leaves out the audits that passed, and the ones with no score to fail', () => {
