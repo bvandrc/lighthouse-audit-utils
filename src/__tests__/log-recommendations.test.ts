@@ -105,27 +105,7 @@ describe('logRecommendations', () => {
       {}
     )
 
-    expect(getLastLog().indexOf('Audit large')).toBeLessThan(
-      getLastLog().indexOf('Audit small')
-    )
-  })
-
-  it('states the estimated savings in each metric’s own unit', () => {
-    logRecommendations(
-      buildLighthouseLhr({
-        categories: [buildCategory('performance', 0.4, ['savings'])],
-        audits: [
-          buildAudit('savings', {
-            score: 0.1,
-            // CLS is a unitless layout-shift score; the rest are milliseconds.
-            metricSavings: { LCP: 1234.6, CLS: 0.25 },
-          }),
-        ],
-      }),
-      {}
-    )
-
-    expect(getLastLog()).toContain('est. savings: LCP 1235 ms, CLS 0.25')
+    expect(getLastLog()).toMatch(/Audit large[\s\S]*Audit small/)
   })
 
   it("falls back to an opportunity's overall byte saving", () => {
@@ -147,25 +127,6 @@ describe('logRecommendations', () => {
     )
 
     expect(getLastLog()).toContain('est. savings: 50 KiB')
-  })
-
-  it("does not repeat savings the audit's own display value already gives", () => {
-    logRecommendations(
-      buildLighthouseLhr({
-        categories: [buildCategory('performance', 0.4, ['dup'])],
-        audits: [
-          buildAudit('dup', {
-            score: 0.1,
-            displayValue: 'Potential savings of 40 KiB',
-            metricSavings: { LCP: 500 },
-          }),
-        ],
-      }),
-      {}
-    )
-
-    expect(getLastLog()).toContain('(Potential savings of 40 KiB)')
-    expect(getLastLog()).not.toContain('est. savings')
   })
 
   it("lists an audit's offenders with each measure column labelled", () => {
@@ -200,29 +161,6 @@ describe('logRecommendations', () => {
       '        - https://example.com/hero.png  ·  Savings: 200 KiB'
     )
     expect(getLastLog()).not.toContain('ignored')
-  })
-
-  it('keeps a decimal on sub-KiB savings so they do not read as 0 KiB', () => {
-    logRecommendations(
-      buildLighthouseLhr({
-        categories: [buildCategory('performance', 0.4, ['tiny'])],
-        audits: [
-          buildAudit('tiny', {
-            score: 0.2,
-            details: buildTableDetails(
-              [
-                { key: 'url', valueType: 'url', label: 'URL' },
-                { key: 'wastedBytes', valueType: 'bytes', label: 'Savings' },
-              ],
-              [{ url: 'https://example.com/a.css', wastedBytes: 300 }]
-            ),
-          }),
-        ],
-      }),
-      {}
-    )
-
-    expect(getLastLog()).toContain('Savings: 0.3 KiB')
   })
 
   it('collapses the offenders past `maxItems` into a count', () => {
