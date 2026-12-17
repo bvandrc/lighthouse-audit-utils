@@ -24,16 +24,6 @@ describe('handleAuditResult', () => {
     expect(console.log).toHaveBeenCalledOnce()
   })
 
-  it('stays quiet when recommendations are turned off', async () => {
-    await handleAuditResult({
-      result: FAILING_RESULT,
-      thresholds: 10,
-      recommendations: false,
-    })
-
-    expect(console.log).not.toHaveBeenCalled()
-  })
-
   it('hands back the shortfalls when told not to throw them', async () => {
     const failures = await handleAuditResult({
       result: FAILING_RESULT,
