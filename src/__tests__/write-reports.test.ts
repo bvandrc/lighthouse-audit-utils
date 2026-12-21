@@ -9,7 +9,7 @@ import {
 } from './__helpers__/lhr-fixtures'
 
 /** Every file in `directory`, keyed by name, with its contents. */
-const readReports = async (directory: string) => {
+const getReports = async (directory: string) => {
   const names = await readdir(directory)
   const contents = await Promise.all(
     names.map((name) => readFile(path.join(directory, name), 'utf8'))
@@ -40,7 +40,7 @@ describe('writeReports', () => {
       { directory: reportsDirectory, name: 'home' }
     )
 
-    expect(await readReports(reportsDirectory)).toEqual({
+    expect(await getReports(reportsDirectory)).toEqual({
       'home.html': '<html>',
       'home.json': '{}',
     })
@@ -52,7 +52,7 @@ describe('writeReports', () => {
       { directory: reportsDirectory, name: 'pricing' }
     )
 
-    expect(await readReports(reportsDirectory)).toEqual({
+    expect(await getReports(reportsDirectory)).toEqual({
       'pricing.json': '{"a":1}',
     })
   })
